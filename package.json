@@ -2,7 +2,7 @@
   "name": "aion-memory",
   "version": "0.1.0-alpha",
   "private": true,
-  "description": "Local-first evidence-grounded project memory for AI coding agents",
+  "description": "Local-first AI agent memory and Model Context Protocol (MCP) server for persistent coding context, hybrid retrieval and verifiable source citations",
   "engines": {
     "node": ">=22.16.0"
   },
@@ -36,5 +36,31 @@
     "type": "git",
     "url": "https://github.com/yashh1323/aion-memory.git"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "ai-memory",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "local-first",
+    "semantic-search",
+    "retrieval-augmented-generation",
+    "rag",
+    "knowledge-graph",
+    "sqlite",
+    "codex",
+    "claude-code",
+    "cursor",
+    "antigravity",
+    "developer-tools",
+    "memory-management",
+    "context-management",
+    "information-retrieval",
+    "open-source"
+  ],
+  "homepage": "https://github.com/yashh1323/aion-memory#readme",
+  "bugs": {
+    "url": "https://github.com/yashh1323/aion-memory/issues"
+  }
 }

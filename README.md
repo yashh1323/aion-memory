@@ -1,8 +1,16 @@
-# AION Memory
+# AION Memory — Local-First AI Memory & MCP Server
+
+[![CI](https://github.com/yashh1323/aion-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/yashh1323/aion-memory/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/yashh1323/aion-memory?include_prereleases&label=release)](https://github.com/yashh1323/aion-memory/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-4aa889.svg)](LICENSE) [![Node.js 22+](https://img.shields.io/badge/node.js-22%2B-43853d.svg)](https://nodejs.org/)
 
 **Adaptive Intelligence and Organized Nous**
 
-Local-first, evidence-grounded project memory for AI coding agents. AION is designed to preserve decisions, source references, handoffs and project context across sessions, without sending the memory database to a hosted memory service by default.
+**AION Memory** is an open-source, local-first AI agent memory system and Model Context Protocol (MCP) server for Codex, Claude Code, Cursor, Antigravity and other compatible coding agents. Keep persistent project context across sessions: decisions, source citations, handoffs, Markdown notes and related entities. Search with SQLite BM25, optional semantic embeddings and multi-hop evidence verification. Your memory database stays on your machine by default.
+
+[Quick start](#quick-start) · [Architecture](docs/architecture.svg) · [Benchmarks](benchmarks/README.md) · [GPU setup](docs/GPU.md) · [Release](https://github.com/yashh1323/aion-memory/releases/tag/v0.1.0-alpha)
+
+## Why AION?
+
+AI coding agents can lose project decisions between conversations or when moving between tools. AION records explicit source evidence and helps retrieve it with provenance. It is a memory layer, not an LLM or an autonomous coding agent. It can abstain when evidence is missing instead of presenting an unsupported answer as verified.
 
 > **v0.1.0-alpha · experimental preview.** Windows is the verified development environment. Core features can run without a GPU; optional high-accuracy semantic verification requires installed local CUDA readers. Not production-hardened or a replacement for encrypted backups.
 
@@ -16,11 +24,13 @@ Local-first, evidence-grounded project memory for AI coding agents. AION is desi
 
 ![Architecture](docs/architecture.svg)
 
-## Start in three minutes
+## Quick start
 
 Requirements: Node.js **22.16+**, npm. Node's SQLite API may print an experimental warning. Python, CUDA, Qwen and FFmpeg are optional features, not base requirements.
 
 ```sh
+git clone https://github.com/yashh1323/aion-memory.git
+cd aion-memory
 npm ci
 npm run demo
 npm run web
@@ -78,6 +88,18 @@ The default core test runner uses isolated temporary state and lexical-only mode
 ## Security and limitations
 
 Localhost is the default HTTP binding; do not expose it to the internet. Keep API keys, private workspace notes, databases, logs, snapshots and imported documents out of Git. AION does not execute code found in stored documents. Treat retrieved content as untrusted, review it before acting, and use scoped credentials for sharing. See [SECURITY.md](SECURITY.md).
+
+## FAQ
+
+**Is AION a local-first alternative to hosted AI memory services?** Yes, for the documented project-memory workflows. It stores data in local SQLite and provides MCP and HTTP interfaces. It is not claimed to implement every hosted feature.
+
+**Can I use memory across Codex, Claude Code, Cursor and Antigravity?** Yes, through project configuration and the MCP server. Configure each host to use the same intended project scope, and review generated hooks before enabling them.
+
+**Does AION support RAG and semantic search?** It provides a retrieval layer: lexical BM25, optional embedding retrieval, temporal filtering, source citations, and optional semantic multi-hop verification. The consuming agent generates any final answer.
+
+**Do I need an NVIDIA GPU?** No for the base core. Optional dual-reader CUDA verification needs a compatible GPU and local models. See [GPU setup](docs/GPU.md).
+
+**How can I contribute?** Try the demo, report reproducible issues using synthetic data, and check [contributing guidelines](CONTRIBUTING.md). Never post real memory databases or secrets.
 
 ## License
 
