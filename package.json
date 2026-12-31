@@ -1,0 +1,40 @@
+{
+  "name": "aion-memory",
+  "version": "0.1.0-alpha",
+  "private": true,
+  "description": "Local-first evidence-grounded project memory for AI coding agents",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node mcp.cjs",
+    "web": "node api.cjs",
+    "import": "node import.cjs",
+    "test": "node scripts/test.cjs",
+    "test:models": "node scripts/test.cjs --models",
+    "demo": "node scripts/demo.cjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.3",
+    "pdfjs-dist": "4.10.38",
+    "robots-parser": "3.1.2",
+    "zod": "4.6.7",
+    "parse5-sax-parser": "8.0.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  },
+  "overrides": {
+    "hono": "4.13.26"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yashh1323/aion-memory.git"
+  },
+  "license": "MIT"
+}

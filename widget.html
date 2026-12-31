@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AION memory</title>
+  <style>
+    :root { color-scheme: light dark; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; padding: 20px; color: CanvasText; background: Canvas; }
+    main { max-width: 54rem; margin: auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; }
+    label { display: grid; gap: 4px; margin-bottom: 12px; font-weight: 550; }
+    input, select, textarea, button { box-sizing: border-box; font: inherit; padding: 7px 10px; max-width: 100%; border-radius: 6px; border: 1px solid GrayText; }
+    textarea { width: 100%; min-height: 120px; }
+    button { cursor: pointer; color: white; background: #244c47; border: 0; font-weight: 600; }
+    button:disabled { opacity: .6; }
+    details { margin: 10px 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    ul { list-style: none; border-left: 1px solid GrayText; margin: 8px 0 16px 7px; padding: 0; }
+    li { margin: 6px 0; padding-left: 16px; position: relative; }
+    li::before { content: ''; position: absolute; left: 0; top: .75em; width: 11px; border-top: 1px solid GrayText; }
+    [role=status] { margin: 12px 0 0; overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid #419b8a; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+<main id="workspace" aria-live="polite"></main>
+<p role="status" id="status">Connecting to the memory workspace…</p>
+<script>
+'use strict';
+const root = document.getElementById('workspace');
+const status = document.getElementById('status');
+let hostOrigin = '*';
+let counter = 0;
+const pending = new Map();
+function transmit(data) { parent.postMessage({ jsonrpc: '2.0', ...data }, hostOrigin); }
+function request(method, params) {
+  const id = ++counter;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error('The host did not reply.')); }, 60000);
+    pending.set(id, answer => {
+      clearTimeout(timer);
+      if (answer.error) reject(new Error(answer.error.message)); else resolve(answer.result);
+    });
+    transmit({ id, method, params });
+  });
+}
+async function tool(name, args) {
+  const result = await request('tools/call', { name, arguments: args });
+  if (result.isError) throw new Error(result.content?.[0]?.text ?? 'Tool failed.');
+  return result.structuredContent;
+}
+function element(tag, text, target = root) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  target.append(node);
+  return node;
+}
+function field(tag, name) { return element(tag, undefined, element('label', name)); }
+function action(label, run) {
+  const button = element('button', label);
+  button.onclick = async () => {
+    button.disabled = true;
+    status.textContent = '';
+    try { await run(); } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  };
+}
+function namespaceField(data) {
+  const input = field('input', 'Space');
+  const list = element('datalist');
+  list.id = 'space-options';
+  for (const name of data.writableNamespaces ?? data.namespaces?.map(row => row.namespace) ?? []) {
+    const option = element('option', undefined, list);
+    option.value = name;
+  }
+  input.setAttribute('list', list.id);
+  input.value = data.activeNamespace ?? '';
+  input.maxLength = 128;
+  return () => {
+    const name = input.value.trim();
+    if (!name) throw new Error('Choose or enter a space.');
+    return name;
+  };
+}
+function graph(data) {
+  const query = field('input', 'Find a document or memory');
+  query.type = 'search';
+  const tree = element('div');
+  const docs = [...data.documents];
+  function draw() {
+    tree.replaceChildren();
+    const term = query.value.trim().toLocaleLowerCase();
+    for (const doc of docs) {
+      const title = doc.title || doc.id;
+      const all = doc.memoryEntries;
+      const matchTitle = title.toLocaleLowerCase().includes(term);
+      const selected = matchTitle ? all : all.filter(row => row.memory.toLocaleLowerCase().includes(term));
+      if (!matchTitle && !selected.length) continue;
+      const item = element('details', undefined, tree);
+      item.open = Boolean(term);
+      element('summary', title + ' (' + all.length + ')', item);
+      const list = element('ul', undefined, item);
+      for (const row of selected) element('li', row.memory, list);
+      if (!selected.length) element('p', 'No extracted memories.', item);
+    }
+    if (!tree.children.length) element('p', 'No matching documents.', tree);
+  }
+  query.oninput = draw;
+  draw();
+  if (data.truncated) action('Load remaining documents', async () => {
+    let cursor = String(docs.length);
+    while (cursor) {
+      const page = await tool('fetch-graph-data', { namespace: data.namespace, cursor });
+      docs.push(...page.documents);
+      cursor = page.nextCursor;
+    }
+    data.truncated = false;
+    render({ ...data, documents: docs });
+  });
+}
+function render(data) {
+  if (!data?.view) return;
+  root.replaceChildren();
+  status.textContent = '';
+  const headings = { picker: 'Select a space', save: 'Save a memory', upload: 'Upload a document', graph: 'Memory graph', confirmation: 'Active space', 'save-success': 'Memory saved' };
+  element('h1', headings[data.view] ?? 'Memory');
+  if (data.view === 'graph') return graph(data);
+  if (data.view === 'confirmation' || data.view === 'save-success') { element('p', data.namespace); return; }
+  const namespace = namespaceField(data);
+  if (data.view === 'picker') action('Use space', async () => render(await tool('set-active-tag', { namespace: namespace(), viewId: data.viewId })));
+  if (data.view === 'save') {
+    const content = field('textarea', 'Memory');
+    content.value = data.prefill || '';
+    content.maxLength = 200000;
+    action('Save memory', async () => {
+      if (!content.value.trim()) throw new Error('Enter some text to save.');
+      render(await tool('save-memory', { namespace: namespace(), content: content.value, viewId: data.viewId }));
+    });
+  }
+  if (data.view === 'upload') {
+    const input = field('input', 'Document');
+    input.type = 'file';
+    input.accept = '.txt,.md,.csv,.tsv,.json,.jsonl,.html,.htm,.pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.wav,.mp3,.flac,.ogg,.m4a,.mp4,.mov,.mkv,.webm';
+    action('Upload', async () => {
+      const file = input.files[0];
+      if (!file) throw new Error('Choose a document.');
+      if (file.size > 8 * 1024 * 1024) throw new Error('Choose a file of 8 MiB or less.');
+      const ns = namespace();
+      const ticket = await tool('prepare-file-upload', { namespace: ns });
+      const body = new FormData();
+      body.set('file', file);
+      const response = await fetch(ticket.uploadUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + ticket.uploadToken }, body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Upload failed.');
+      status.textContent = 'Saved ' + file.name + ' in ' + ns + '.';
+      input.value = '';
+    });
+  }
+}
+window.addEventListener('message', event => {
+  if (event.source !== parent || (hostOrigin !== '*' && event.origin !== hostOrigin)) return;
+  const message = event.data;
+  if (!message || message.jsonrpc !== '2.0') return;
+  if (message.id !== undefined && pending.has(message.id)) {
+    if (hostOrigin === '*' && event.origin && event.origin !== 'null') hostOrigin = event.origin;
+    const settle = pending.get(message.id);
+    pending.delete(message.id);
+    settle(message);
+  } else if (message.method === 'ui/notifications/tool-result') {
+    render(message.params?.structuredContent);
+  } else if (message.method === 'ui/resource-teardown' && message.id !== undefined) {
+    transmit({ id: message.id, result: {} });
+  }
+});
+request('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'aion-memory', version: '0.1.0' }, appCapabilities: {} })
+  .then(() => { transmit({ method: 'ui/notifications/initialized', params: {} }); })
+  .catch(error => { status.textContent = error.message; });
+</script></body></html>

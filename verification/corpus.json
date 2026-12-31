@@ -1,0 +1,190 @@
+{
+  "origin": "https://github.com/nodejs/node",
+  "commit": "5d2feb257bcee090e57900eb51720171a6aa92f3",
+  "license": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/LICENSE",
+  "documents": [
+    {
+      "name": "timers",
+      "file": "doc/api/timers.md",
+      "start": 262,
+      "end": 278,
+      "url": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/doc/api/timers.md#L262-L278",
+      "fullFileSha256": "e39eae1df8b8c6a21c6e5f111c877bd0156c55139fa926376ebe34d6b1701bdf",
+      "contentSha256": "29fc50b9cc4267286e31bedc9928de9d391c01e23765c790b52d7ba6d8258408",
+      "content": "* `callback` {Function} The function to call when the timer elapses.\n* `delay` {number} The number of milliseconds to wait before calling the\n  `callback`. **Default:** `1`.\n* `...args` {any} Optional arguments to pass when the `callback` is called.\n* Returns: {Timeout} for use with [`clearTimeout()`][]\n\nSchedules execution of a one-time `callback` after `delay` milliseconds.\n\nThe `callback` will likely not be invoked in precisely `delay` milliseconds.\nNode.js makes no guarantees about the exact timing of when callbacks will fire,\nnor of their ordering. The callback will be called as close as possible to the\ntime specified.\n\nWhen `delay` is larger than `2147483647` or less than `1`, the `delay`\nwill be set to `1`. Non-integer delays are truncated to an integer.\n\nIf `callback` is not a function, a [`TypeError`][] will be thrown."
+    },
+    {
+      "name": "buffer",
+      "file": "doc/api/buffer.md",
+      "start": 1497,
+      "end": 1506,
+      "url": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/doc/api/buffer.md#L1497-L1506",
+      "fullFileSha256": "14cd20300e4f2bc67bcca5e9749df0712112ffd446e69fd3e05c3598f07c1639",
+      "contentSha256": "e96186602a74797f7fb8bb5da0f887004e2274a49ea9c2306e40149f88262dae",
+      "content": "### Class property: `Buffer.poolSize`\n\n<!-- YAML\nadded: v0.11.3\n-->\n\n* {integer} **Default:** `8192`\n\nThis is the size (in bytes) of pre-allocated internal `Buffer` instances used\nfor pooling. This value may be modified."
+    },
+    {
+      "name": "string_decoder",
+      "file": "doc/api/string_decoder.md",
+      "start": 46,
+      "end": 52,
+      "url": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/doc/api/string_decoder.md#L46-L52",
+      "fullFileSha256": "16dc71931f8842da192d70c7bde34b6752c60eb83c7e87f8a333a285906ebe2f",
+      "contentSha256": "a5a1f097ab245c2aac17033d3b6f1ebf183b5f530c36e368b8932bd1a6515d40",
+      "content": "When a `Buffer` instance is written to the `StringDecoder` instance, an\ninternal buffer is used to ensure that the decoded string does not contain\nany incomplete multibyte characters. These are held in the buffer until the\nnext call to `stringDecoder.write()` or until `stringDecoder.end()` is called.\n\nIn the following example, the three UTF-8 encoded bytes of the European Euro\nsymbol (`€`) are written over three separate operations:"
+    },
+    {
+      "name": "events",
+      "file": "doc/api/events.md",
+      "start": 126,
+      "end": 132,
+      "url": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/doc/api/events.md#L126-L132",
+      "fullFileSha256": "5304de87989dd9c78edb3e2b0221eabf25f0eb36e89ebc4c5ae18504f48475b6",
+      "contentSha256": "69096a07917582d3f28d511fbda9e2071b856afc799644cd4e65f5774b365368",
+      "content": "## Asynchronous vs. synchronous\n\nThe `EventEmitter` calls all listeners synchronously in the order in which\nthey were registered. This ensures the proper sequencing of\nevents and helps avoid race conditions and logic errors. When appropriate,\nlistener functions can switch to an asynchronous mode of operation using\nthe `setImmediate()` or `process.nextTick()` methods:"
+    },
+    {
+      "name": "stream",
+      "file": "doc/api/stream.md",
+      "start": 346,
+      "end": 381,
+      "url": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/doc/api/stream.md#L346-L381",
+      "fullFileSha256": "edfd61d554e94406479701f101f84a93fb1f9d2c1698a78332b32954642d3952",
+      "contentSha256": "f6e7e3c643a1aa335ff6f81f3e3fa5c10222e0f062404895688d6d5846dfe2b8",
+      "content": "Both [`Writable`][] and [`Readable`][] streams will store data in an internal\nbuffer.\n\nThe amount of data potentially buffered depends on the `highWaterMark` option\npassed into the stream's constructor. For normal streams, the `highWaterMark`\noption specifies a [total number of bytes][hwm-gotcha]. For streams operating\nin object mode, the `highWaterMark` specifies a total number of objects. For\nstreams operating on (but not decoding) strings, the `highWaterMark` specifies\na total number of UTF-16 code units.\n\nData is buffered in `Readable` streams when the implementation calls\n[`stream.push(chunk)`][stream-push]. If the consumer of the Stream does not\ncall [`stream.read()`][stream-read], the data will sit in the internal\nqueue until it is consumed.\n\nOnce the total size of the internal read buffer reaches the threshold specified\nby `highWaterMark`, the stream will temporarily stop reading data from the\nunderlying resource until the data currently buffered can be consumed (that is,\nthe stream will stop calling the internal [`readable._read()`][] method that is\nused to fill the read buffer).\n\nData is buffered in `Writable` streams when the\n[`writable.write(chunk)`][stream-write] method is called repeatedly. While the\ntotal size of the internal write buffer is below the threshold set by\n`highWaterMark`, calls to `writable.write()` will return `true`. Once\nthe size of the internal buffer reaches or exceeds the `highWaterMark`, `false`\nwill be returned.\n\nA key goal of the `stream` API, particularly the [`stream.pipe()`][] method,\nis to limit the buffering of data to acceptable levels such that sources and\ndestinations of differing speeds will not overwhelm the available memory.\n\nThe `highWaterMark` option is a threshold, not a limit: it dictates the amount\nof data that a stream buffers before it stops asking for more data. It does not\nenforce a strict memory limitation in general. Specific stream implementations\nmay choose to enforce stricter limits but doing so is optional."
+    },
+    {
+      "name": "readline",
+      "file": "doc/api/readline.md",
+      "start": 939,
+      "end": 964,
+      "url": "https://github.com/nodejs/node/blob/5d2feb257bcee090e57900eb51720171a6aa92f3/doc/api/readline.md#L939-L964",
+      "fullFileSha256": "3761fd2b3b5fd9b6a02d7449f5ccafec0f14d3cb72771573fafc30f428d51874",
+      "contentSha256": "b51fb717ba07fef87ce1c863511469cf5a1bfdd1b36622e9f1741d6161d24ee9",
+      "content": "  * `history` {string\\[]} Initial list of history lines. This option makes sense\n    only if `terminal` is set to `true` by the user or by an internal `output`\n    check, otherwise the history caching mechanism is not initialized at all.\n    **Default:** `[]`.\n  * `historySize` {number} Maximum number of history lines retained. To disable\n    the history set this value to `0`. This option makes sense only if\n    `terminal` is set to `true` by the user or by an internal `output` check,\n    otherwise the history caching mechanism is not initialized at all.\n    **Default:** `30`.\n  * `removeHistoryDuplicates` {boolean} If `true`, when a new input line added\n    to the history list duplicates an older one, this removes the older line\n    from the list. **Default:** `false`.\n  * `prompt` {string} The prompt string to use. **Default:** `'> '`.\n  * `crlfDelay` {number} If the delay between `\\r` and `\\n` exceeds\n    `crlfDelay` milliseconds, both `\\r` and `\\n` will be treated as separate\n    end-of-line input. `crlfDelay` will be coerced to a number no less than\n    `100`. It can be set to `Infinity`, in which case `\\r` followed by `\\n`\n    will always be considered a single newline (which may be reasonable for\n    [reading files][] with `\\r\\n` line delimiter). **Default:** `100`.\n  * `escapeCodeTimeout` {number} The duration `readline` will wait for a\n    character (when reading an ambiguous key sequence in milliseconds one that\n    can both form a complete key sequence using the input read so far and can\n    take additional input to complete a longer key sequence).\n    **Default:** `500`.\n  * `tabSize` {integer} The number of spaces a tab is equal to (minimum 1).\n    **Default:** `8`."
+    }
+  ],
+  "queries": [
+    {
+      "id": "T1",
+      "query": "What happens to a timer delay larger than 2147483647?",
+      "source": "timers",
+      "terms": [
+        "2147483647",
+        "set to 1"
+      ]
+    },
+    {
+      "id": "T2",
+      "query": "Can a program rely on a one-shot callback firing at an exact instant?",
+      "source": "timers",
+      "terms": [
+        "no guarantees",
+        "exact timing"
+      ]
+    },
+    {
+      "id": "B1",
+      "query": "What is the default Buffer.poolSize?",
+      "source": "buffer",
+      "terms": [
+        "8192"
+      ]
+    },
+    {
+      "id": "B2",
+      "query": "Can the size of the preallocated pool of byte buffers be changed?",
+      "source": "buffer",
+      "terms": [
+        "may be modified"
+      ]
+    },
+    {
+      "id": "D1",
+      "query": "How does StringDecoder handle incomplete multibyte characters?",
+      "source": "string_decoder",
+      "terms": [
+        "held in the buffer"
+      ]
+    },
+    {
+      "id": "D2",
+      "query": "What happens when only the first bytes of a UTF-8 symbol arrive during decoding?",
+      "source": "string_decoder",
+      "terms": [
+        "incomplete multibyte",
+        "held in the buffer"
+      ]
+    },
+    {
+      "id": "E1",
+      "query": "In which order are EventEmitter listeners called?",
+      "source": "events",
+      "terms": [
+        "synchronously",
+        "order in which they were registered"
+      ]
+    },
+    {
+      "id": "E2",
+      "query": "How can a subscriber defer work after receiving an event?",
+      "source": "events",
+      "terms": [
+        "asynchronous mode",
+        "setImmediate"
+      ]
+    },
+    {
+      "id": "S1",
+      "query": "In object mode, what does highWaterMark actually count?",
+      "source": "stream",
+      "terms": [
+        "total number of objects"
+      ]
+    },
+    {
+      "id": "S2",
+      "query": "Is the backpressure threshold a strict cap on memory usage?",
+      "source": "stream",
+      "terms": [
+        "strict memory limitation"
+      ]
+    },
+    {
+      "id": "R1",
+      "query": "What is the default escapeCodeTimeout in readline?",
+      "source": "readline",
+      "terms": [
+        "escapecodetimeout",
+        "500"
+      ]
+    },
+    {
+      "id": "R2",
+      "query": "How can carriage return followed by line feed count as one line ending regardless of the pause?",
+      "source": "readline",
+      "terms": [
+        "infinity",
+        "single newline"
+      ]
+    },
+    {
+      "id": "N1",
+      "query": "Which TCP port number does the documentation assign to an HTTP server?",
+      "source": null,
+      "terms": []
+    },
+    {
+      "id": "N2",
+      "query": "What is the default number of threads in the libuv worker pool?",
+      "source": null,
+      "terms": []
+    },
+    {
+      "id": "N3",
+      "query": "What is the orbital period of the moon Europa?",
+      "source": null,
+      "terms": []
+    }
+  ]
+}

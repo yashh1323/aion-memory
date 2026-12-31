@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AION Memory</title><link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script></head>
+<body><header><strong>AION <span>Memory</span></strong><button type="button" id="lock" hidden>Lock console</button></header>
+<main><section id="login"><h1>Open your memory library</h1><p>Use the local API key shown in the key file printed by the server.</p><form id="auth"><label>Local API key<input id="key" type="password" autocomplete="off" required></label><button>Open library</button></form></section>
+<section id="library" hidden><div class="workspace"><div><label for="space">Namespace</label><input id="space" value="aion" list="spaces" maxlength="128"><datalist id="spaces"></datalist></div><button type="button" id="load">Open space</button></div>
+<nav aria-label="Library"><button type="button" data-page="search" aria-current="page">Search</button><button type="button" data-page="sources">Sources</button><button type="button" data-page="profile">Profile</button><button type="button" data-page="graph">Graph</button><button type="button" data-page="add">Add source</button></nav>
+<article id="search"><h1>Search memory</h1><form id="find"><label for="query">Question or phrase</label><div class="line"><input id="query" type="search" required><button>Search</button></div></form><div id="hits"></div></article>
+<article id="sources" hidden><h1>Source documents</h1><div id="docs"></div><div class="line"><button type="button" id="back">Previous</button><span id="pagecount"></span><button type="button" id="next">Next</button></div></article>
+<article id="profile" hidden><h1>Profile</h1><div id="facts"></div></article>
+<article id="graph" hidden><h1>Memory graph</h1><div id="relations"></div></article>
+<article id="add" hidden><h1>Add a source</h1><form id="save"><label>Title<input id="title" required maxlength="500"></label><label>Source text<textarea id="content" required maxlength="200000" rows="7"></textarea></label><button>Save text</button></form><hr><form id="upload"><label>Text, PDF or Office document<input id="file" type="file" required></label><button>Import file</button></form></article>
+</section><p id="status" role="status"></p></main>
+<dialog id="reader"><button type="button" id="dismiss">Close</button><h2 id="readtitle"></h2><pre id="readtext"></pre></dialog></body></html>
