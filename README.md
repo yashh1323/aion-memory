@@ -1,6 +1,8 @@
 # AION Memory — Local-First AI Memory & MCP Server
 
 [![CI](https://github.com/yashh1323/aion-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/yashh1323/aion-memory/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/yashh1323/aion-memory?include_prereleases&label=release)](https://github.com/yashh1323/aion-memory/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-4aa889.svg)](LICENSE) [![Node.js 22+](https://img.shields.io/badge/node.js-22%2B-43853d.svg)](https://nodejs.org/)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-yashh1323-aion-memory-fa8a5ae1/badge.svg)](https://www.tensorblock.co/mcp/servers/github-yashh1323-aion-memory-fa8a5ae1)
+
 
 **Adaptive Intelligence and Organized Nous**
 
