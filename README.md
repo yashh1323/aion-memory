@@ -73,7 +73,7 @@ npm test
 npm audit --omit=dev
 ```
 
-The default core test runner uses isolated temporary state and lexical-only mode; model-only checks are excluded. The compatibility SDK test and browser tests have explicit availability conditions. For full configured-model checks, install both CUDA readers and run `npm run test:models`. Historical private research artifacts and hosted receipts are excluded.
+The default core test runner uses isolated temporary state and lexical-only mode; model-only checks are excluded. The compatibility SDK test and browser tests have explicit availability conditions. For full configured-model checks, install both CUDA readers and run `npm run test:models`. Historical private research artifacts and hosted receipts are excluded. A clean Windows checkout verified 53 core tests passing with one optional SDK test skipped; the configured-model profile verified 57 passing with that same optional test skipped. Cross-platform CI is provided but its status should be checked on GitHub.
 
 ## Security and limitations
 

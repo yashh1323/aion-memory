@@ -18,7 +18,7 @@ For long replies, parse the JSON in the MCP text block (`content[0].text`) and c
 
 Open a configured workspace in **any** supported coding agent and use the `aion-project` MCP server. Every client launches the same local AION implementation against the same workspace UUID (`project-<uuid>`) in `%LOCALAPPDATA%\AION-Memory\memory.sqlite` and shares the editable Markdown notes in `.aion/notes/`.
 
-For personal facts, historical relationships, reflection over multiple events and editable linked notes, see [Memory features from the five alternatives](./ALTERNATIVES.md).
+For personal facts, historical relationships, reflection over multiple events and editable linked notes, see Memory features from the five alternatives (historical research, not distributed).
 
 ## Supported Agent Platforms
 
