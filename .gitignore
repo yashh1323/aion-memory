@@ -58,7 +58,6 @@ Thumbs.db
 HTTP.md
 PROJECTS.md
 SMFS.md
-measure-conflict.cjs
 test-*.cjs
 !test-html-safety.cjs
 !test-store.cjs
